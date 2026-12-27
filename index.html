@@ -409,11 +409,6 @@
           Đăng nhập
         </button>
       </form>
-      <div id="loginHintBox" class="mt-4 rounded-lg bg-[#efe8da] px-3 py-2 text-[11px] text-[#6b523b] border border-[#ddd1bc]">
-        <span id="loginHintLabel" class="font-semibold">Tài khoản dùng thử:</span>
-        <code class="ml-1 rounded bg-white/80 px-1 py-0.5 font-mono text-[#7b3b0e]">admin</code> /
-        <code class="rounded bg-white/80 px-1 py-0.5 font-mono text-[#7b3b0e]">cafe123</code>
-      </div>
     </div>
   </div>
 
@@ -1111,7 +1106,7 @@
         loginSubmit: 'Đăng nhập',
         loginHint: 'Tài khoản dùng thử:',
         loginErr: 'Sai tên đăng nhập hoặc mật khẩu.',
-        loginErrDefault: 'Sai tên đăng nhập hoặc mật khẩu (thử admin / cafe123).',
+        loginErrDefault: 'Sai tên đăng nhập hoặc mật khẩu.',
         accModalTitle: 'Đổi tên tài khoản & mật khẩu',
         accCurrentPass: 'Mật khẩu hiện tại *',
         accNewUser: 'Tên đăng nhập mới *',
@@ -1196,7 +1191,7 @@
         loginSubmit: 'Sign In',
         loginHint: 'Demo account:',
         loginErr: 'Invalid username or password.',
-        loginErrDefault: 'Invalid username or password (try admin / cafe123).',
+        loginErrDefault: 'Invalid username or password.',
         accModalTitle: 'Change Username & Password',
         accCurrentPass: 'Current password *',
         accNewUser: 'New username *',
@@ -1521,9 +1516,6 @@
       document.getElementById('loginUserLabel').textContent = t.loginUser;
       document.getElementById('loginPassLabel').textContent = t.loginPass;
       document.getElementById('loginSubmitBtn').textContent = t.loginSubmit;
-      document.getElementById('loginHintLabel').textContent = t.loginHint;
-      const isDefaultCreds = adminCreds.username === DEFAULT_CREDS.username && adminCreds.password === DEFAULT_CREDS.password;
-      document.getElementById('loginHintBox').classList.toggle('hidden', !isDefaultCreds);
     }
 
     function renderTabs() {
@@ -2921,8 +2913,7 @@
         showToast(UI_TEXT[lang].toastLoggedIn);
       } else {
         const err = document.getElementById('loginError');
-        const isDefault = adminCreds.username === DEFAULT_CREDS.username && adminCreds.password === DEFAULT_CREDS.password;
-        err.textContent = isDefault ? UI_TEXT[lang].loginErrDefault : UI_TEXT[lang].loginErr;
+        err.textContent = UI_TEXT[lang].loginErr;
         err.classList.remove('hidden');
       }
     });
