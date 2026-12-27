@@ -370,7 +370,7 @@
       </button>
       <div class="bg-white p-5 flex items-center justify-center">
         <div class="relative w-full max-w-[280px] aspect-square overflow-hidden rounded-xl border border-[#e3d7c3] bg-white flex items-center justify-center">
-          <img id="qrZoomImg" src="" alt="QR" class="h-full w-full object-contain p-2" />
+          <img id="qrZoomImg" src="" alt="QR" referrerpolicy="no-referrer" onerror="handleDriveImgError(this)" class="h-full w-full object-contain p-2" />
           <div id="qrZoomCapWrap" class="hidden pointer-events-none absolute inset-x-2 bottom-2 justify-center">
             <div id="qrZoomCapBox" class="cap-amber rounded-md px-2.5 py-1 text-[11px] font-medium"></div>
           </div>
@@ -737,7 +737,7 @@
         <!-- Upload / Preview QR -->
         <div class="rounded-xl border border-[#d6c9b3] bg-white p-3 text-center">
           <div id="qrEditPreviewWrap" class="mx-auto mb-2.5 flex h-44 w-44 items-center justify-center overflow-hidden rounded-lg border border-dashed border-[#c9bda8] bg-[#f7f3eb]">
-            <img id="qrEditPreviewImg" src="" alt="" class="hidden h-full w-full object-contain p-1.5" />
+            <img id="qrEditPreviewImg" src="" alt="" referrerpolicy="no-referrer" onerror="handleDriveImgError(this)" class="hidden h-full w-full object-contain p-1.5" />
             <span id="qrEditPreviewEmpty" class="text-xs text-[#8a7056] px-2">Chưa chọn ảnh mã QR</span>
           </div>
           <div class="flex flex-wrap items-center justify-center gap-2">
@@ -1341,10 +1341,8 @@
       }[m]));
     }
 
-    function normalizeImageUrl(rawUrl) {
+    function extractDriveFileId(rawUrl) {
       const url = String(rawUrl || '').trim();
-      if (!url || url.startsWith('data:')) return url;
-      // Convert any Google Drive share/view/open/uc URL into a direct displayable thumbnail URL
       const driveMatch =
         url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
         url.match(/drive\.google\.com\/open\?[^#]*id=([a-zA-Z0-9_-]+)/) ||
@@ -1352,10 +1350,31 @@
         url.match(/drive\.google\.com\/thumbnail\?[^#]*id=([a-zA-Z0-9_-]+)/) ||
         url.match(/docs\.google\.com\/uc\?[^#]*id=([a-zA-Z0-9_-]+)/) ||
         url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
+      return driveMatch && driveMatch[1] ? driveMatch[1] : '';
+    }
+
+    function normalizeImageUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url || url.startsWith('data:')) return url;
+      const id = extractDriveFileId(url);
+      if (id) {
+        return `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
       }
       return url;
+    }
+
+    function handleDriveImgError(imgEl) {
+      if (!imgEl || !imgEl.src) return;
+      const id = extractDriveFileId(imgEl.src);
+      if (!id) return;
+      const tried = imgEl.dataset.driveTried || '0';
+      if (tried === '0') {
+        imgEl.dataset.driveTried = '1';
+        imgEl.src = `https://lh3.googleusercontent.com/d/${id}`;
+      } else if (tried === '1') {
+        imgEl.dataset.driveTried = '2';
+        imgEl.src = `https://drive.google.com/uc?export=view&id=${id}`;
+      }
     }
 
     function getCropObj(img) {
@@ -1718,7 +1737,7 @@
               <div>
                 ${q.bank ? `<h3 class="font-menu text-xl font-bold text-[#4f2508] mb-2.5">${escapeHtml(q.bank)}</h3>` : ''}
                 <button type="button" data-qr-act="zoom" data-qr-id="${escapeHtml(q.id)}" class="relative mx-auto block w-full max-w-[230px] aspect-square overflow-hidden rounded-xl border border-[#e3d7c3] bg-white hover:shadow-md transition cursor-zoom-in">
-                  ${q.img ? `<img src="${escapeHtml(normalizeImageUrl(q.img))}" alt="${escapeHtml(q.bank || 'QR')}" class="h-full w-full object-contain p-2" referrerpolicy="no-referrer" />` : `<div class="flex h-full items-center justify-center text-xs text-[#8a7056]">No QR image</div>`}
+                  ${q.img ? `<img src="${escapeHtml(normalizeImageUrl(q.img))}" alt="${escapeHtml(q.bank || 'QR')}" class="h-full w-full object-contain p-2" referrerpolicy="no-referrer" onerror="handleDriveImgError(this)" />` : `<div class="flex h-full items-center justify-center text-xs text-[#8a7056]">No QR image</div>`}
                   ${capHtml}
                 </button>
                 ${q.account ? `
