@@ -371,15 +371,15 @@
       <div class="bg-white p-5 flex items-center justify-center">
         <div class="relative w-full max-w-[280px] aspect-square overflow-hidden rounded-xl border border-[#e3d7c3] bg-white flex items-center justify-center">
           <img id="qrZoomImg" src="" alt="QR" referrerpolicy="no-referrer" onerror="handleDriveImgError(this)" class="h-full w-full object-contain p-2" />
-          <div id="qrZoomCapWrap" class="hidden pointer-events-none absolute inset-x-2 bottom-2 justify-center">
-            <div id="qrZoomCapBox" class="cap-amber rounded-md px-2.5 py-1 text-[11px] font-medium"></div>
-          </div>
         </div>
       </div>
       <div class="p-4 text-center border-t border-[#e2d6c2]">
         <h4 id="qrZoomTitle" class="font-menu text-xl font-bold text-[#3f1e08]"></h4>
         <p id="qrZoomAccount" class="mt-1 font-mono text-sm font-semibold text-[#7b3b0e]"></p>
-        <p id="qrZoomOwner" class="text-xs text-[#6e5640]"></p>
+        <p id="qrZoomOwner" class="mt-1.5 text-sm sm:text-base font-bold uppercase tracking-wide text-[#3f1e08]"></p>
+        <div id="qrZoomCapWrap" class="hidden mt-1 justify-center">
+          <div id="qrZoomCapBox" class="text-sm sm:text-base font-bold text-[#3f1e08]"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -762,18 +762,18 @@
         </div>
 
         <div>
-          <label for="qrOwnerInput" class="mb-1 block text-xs font-medium text-[#5a3c24]">Chủ tài khoản</label>
-          <input id="qrOwnerInput" type="text" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-2 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="VD: NGUYEN VAN A" />
+          <label for="qrOwnerInput" class="mb-1 block text-xs font-medium text-[#5a3c24]">Chủ tài khoản / Dòng chú thích chung</label>
+          <input id="qrOwnerInput" type="text" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-2 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="VD: NGUYEN VAN A — Quét mã bằng app ngân hàng" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="qrNoteViInput" class="mb-1 block text-xs font-medium text-[#5a3c24]">Chú thích highlight (VI)</label>
-            <input id="qrNoteViInput" type="text" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-2 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="VD: Quét mã bằng app ngân hàng" />
+            <label for="qrNoteViInput" class="mb-1 block text-xs font-medium text-[#5a3c24]">Chú thích dưới mã QR (VI - tuỳ chọn)</label>
+            <input id="qrNoteViInput" type="text" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-2 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="Để trống nếu đã ghi chung ở trên" />
           </div>
           <div>
-            <label for="qrNoteEnInput" class="mb-1 block text-xs font-medium text-[#5a3c24]">Highlight note (EN)</label>
-            <input id="qrNoteEnInput" type="text" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-2 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="e.g. Scan with banking app" />
+            <label for="qrNoteEnInput" class="mb-1 block text-xs font-medium text-[#5a3c24]">Note below QR (EN - optional)</label>
+            <input id="qrNoteEnInput" type="text" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-2 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="Leave blank if combined above" />
           </div>
         </div>
 
@@ -1727,9 +1727,7 @@
         gridHtml = `<div class="grid ${cols} gap-4">` + paymentQrs.map(q => {
           const cap = lang === 'en' ? (q.noteEn || q.noteVi) : (q.noteVi || q.noteEn);
           const capHtml = cap
-            ? `<div class="pointer-events-none absolute inset-x-2 bottom-2 flex justify-center">
-                <div class="rounded-md px-2.5 py-1 text-[11px] font-medium cap-${escapeHtml(q.style || 'amber')}">${escapeHtml(cap)}</div>
-              </div>`
+            ? `<p class="mt-1 text-sm sm:text-base font-bold text-[#4f2508]">${escapeHtml(cap)}</p>`
             : '';
           const adminBtns = isAdmin
             ? `<div class="mt-3 pt-2.5 border-t border-[#e5d9c5] flex items-center justify-center gap-2">
@@ -1743,14 +1741,14 @@
                 ${q.bank ? `<h3 class="font-menu text-xl font-bold text-[#4f2508] mb-2.5">${escapeHtml(q.bank)}</h3>` : ''}
                 <button type="button" data-qr-act="zoom" data-qr-id="${escapeHtml(q.id)}" class="relative mx-auto block w-full max-w-[230px] aspect-square overflow-hidden rounded-xl border border-[#e3d7c3] bg-white hover:shadow-md transition cursor-zoom-in">
                   ${q.img ? `<img src="${escapeHtml(normalizeImageUrl(q.img))}" alt="${escapeHtml(q.bank || 'QR')}" class="h-full w-full object-contain p-2" referrerpolicy="no-referrer" onerror="handleDriveImgError(this)" />` : `<div class="flex h-full items-center justify-center text-xs text-[#8a7056]">No QR image</div>`}
-                  ${capHtml}
                 </button>
                 ${q.account ? `
                   <div class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#f5efe3] px-3 py-1 border border-[#ddd1bc]">
                     <span class="font-mono text-xs sm:text-sm font-semibold text-[#4f2508]">${escapeHtml(q.account)}</span>
                     <button type="button" data-qr-act="copy" data-acc="${escapeHtml(q.account)}" class="rounded bg-[#7b3b0e] px-2 py-0.5 text-[10px] font-medium text-white hover:bg-[#5e2c09] transition">${escapeHtml(t.copyAcc)}</button>
                   </div>` : ''}
-                ${q.owner ? `<p class="mt-1.5 text-xs font-medium uppercase tracking-wide text-[#6b523b]">${escapeHtml(q.owner)}</p>` : ''}
+                ${q.owner ? `<p class="mt-2 text-sm sm:text-base font-bold uppercase tracking-wide text-[#4f2508]">${escapeHtml(q.owner)}</p>` : ''}
+                ${capHtml}
               </div>
               ${adminBtns}
             </div>
@@ -2094,6 +2092,7 @@
       const q = paymentQrs.find(x => x.id === qrId);
       if (!q || !q.img) return;
       const zImg = document.getElementById('qrZoomImg');
+      zImg.dataset.driveTried = '0';
       zImg.referrerPolicy = 'no-referrer';
       zImg.src = normalizeImageUrl(q.img);
       const zTitle = document.getElementById('qrZoomTitle');
@@ -2101,12 +2100,13 @@
       zTitle.classList.toggle('hidden', !q.bank);
       document.getElementById('qrZoomAccount').textContent = q.account || '';
       document.getElementById('qrZoomOwner').textContent = q.owner || '';
+      document.getElementById('qrZoomOwner').classList.toggle('hidden', !q.owner);
       const cap = lang === 'en' ? (q.noteEn || q.noteVi) : (q.noteVi || q.noteEn);
       const wrap = document.getElementById('qrZoomCapWrap');
       const box = document.getElementById('qrZoomCapBox');
       if (cap) {
         box.textContent = cap;
-        box.className = `rounded-md px-2.5 py-1 text-[11px] font-medium cap-${q.style || 'amber'}`;
+        box.className = 'text-sm sm:text-base font-bold text-[#3f1e08]';
         wrap.classList.remove('hidden');
         wrap.classList.add('flex');
       } else {
@@ -2776,7 +2776,7 @@
         document.getElementById('qrBankInput').value = '';
         document.getElementById('qrAccountInput').value = '';
         document.getElementById('qrOwnerInput').value = '';
-        document.getElementById('qrNoteViInput').value = 'Quét mã bằng app ngân hàng';
+        document.getElementById('qrNoteViInput').value = '';
         document.getElementById('qrNoteEnInput').value = 'Scan with your banking app';
         document.getElementById('qrStyleSelect').value = 'matcha';
       }
