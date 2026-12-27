@@ -1249,7 +1249,8 @@
     let isAdmin = false;
     let brand = { ...DEFAULT_BRAND };
     let adminCreds = { ...DEFAULT_CREDS };
-    let syncConfig = { url: '', auto: true, gistToken: '', gistFilename: '', lastSignature: '', lastSyncedAt: '', lastStatus: '' };
+    const DEFAULT_SYNC_URL = 'https://gist.githubusercontent.com/hieutieuho/31127dbef76d638a0c8b8796948cfc9b/raw/cafe-menu-backup.json';
+    let syncConfig = { url: DEFAULT_SYNC_URL, auto: true, gistToken: '', gistFilename: 'cafe-menu-backup.json', lastSignature: '', lastSyncedAt: '', lastStatus: '' };
     let isSyncingNow = false;
     let pages = [];
     let items = [];
@@ -1305,7 +1306,8 @@
     function loadState() {
       brand = Object.assign({}, DEFAULT_BRAND, loadJson(STORAGE_KEYS.brand, DEFAULT_BRAND));
       adminCreds = Object.assign({}, DEFAULT_CREDS, loadJson(STORAGE_KEYS.creds, DEFAULT_CREDS));
-      syncConfig = Object.assign({ url: '', auto: true, gistToken: '', gistFilename: '', lastSignature: '', lastSyncedAt: '', lastStatus: '' }, loadJson(STORAGE_KEYS.sync, {}));
+      syncConfig = Object.assign({ url: DEFAULT_SYNC_URL, auto: true, gistToken: '', gistFilename: 'cafe-menu-backup.json', lastSignature: '', lastSyncedAt: '', lastStatus: '' }, loadJson(STORAGE_KEYS.sync, {}));
+      if (!syncConfig.url) syncConfig.url = DEFAULT_SYNC_URL;
       const loadedPages = loadJson(STORAGE_KEYS.pages, DEFAULT_PAGES);
       pages = Array.isArray(loadedPages) && loadedPages.length ? loadedPages : JSON.parse(JSON.stringify(DEFAULT_PAGES));
       const loadedItems = loadJson(STORAGE_KEYS.items, DEFAULT_ITEMS);
@@ -1374,6 +1376,9 @@
       } else if (tried === '1') {
         imgEl.dataset.driveTried = '2';
         imgEl.src = `https://drive.google.com/uc?export=view&id=${id}`;
+      } else if (tried === '2') {
+        imgEl.dataset.driveTried = '3';
+        imgEl.alt = lang === 'vi' ? 'Không tải được ảnh (kiểm tra quyền chia sẻ Drive)' : 'Image failed to load (check Drive sharing)';
       }
     }
 
