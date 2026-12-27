@@ -3640,9 +3640,46 @@
       if (syncBtn && manual) { syncBtn.disabled = true; syncBtn.textContent = lang === 'vi' ? 'Đang tải...' : 'Syncing...'; }
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rawText = await res.text();
+        let rawText = '';
+        let firstErr = null;
+        // 1. Primary fetch (with cache-busting query param)
+        try {
+          const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          rawText = await res.text();
+        } catch (e1) {
+          firstErr = e1;
+          // 2. Fallback for mobile WebKit / Firefox iPadOS: plain fetch without cache option
+          try {
+            const res2 = await fetch(url);
+            if (!res2.ok) throw new Error(`HTTP ${res2.status}`);
+            rawText = await res2.text();
+          } catch (e2) {
+            // 3. Fallback via GitHub Gist API if URL is a Gist
+            const gist = extractGistInfo(url);
+            if (gist && gist.id) {
+              const apiRes = await fetch(`https://api.github.com/gists/${gist.id}`, {
+                headers: { 'Accept': 'application/vnd.github+json' }
+              });
+              if (!apiRes.ok) throw new Error(`API HTTP ${apiRes.status}`);
+              const apiData = await apiRes.json();
+              const files = (apiData && apiData.files) || {};
+              const fname = (gist.filename && files[gist.filename]) ? gist.filename
+                : (files['cafe-menu-backup.json'] ? 'cafe-menu-backup.json' : Object.keys(files)[0]);
+              const fileObj = fname ? files[fname] : null;
+              if (!fileObj) throw new Error('GIST_FILE_NOT_FOUND');
+              if (fileObj.truncated && fileObj.raw_url) {
+                const rawRes = await fetch(fileObj.raw_url);
+                if (!rawRes.ok) throw new Error(`RAW HTTP ${rawRes.status}`);
+                rawText = await rawRes.text();
+              } else {
+                rawText = fileObj.content || '';
+              }
+            } else {
+              throw firstErr || e2;
+            }
+          }
+        }
         const data = JSON.parse(rawText);
         if (!data || !Array.isArray(data.items) || !Array.isArray(data.pages)) {
           throw new Error('INVALID_FORMAT');
@@ -3663,12 +3700,13 @@
           updateSyncStatusUI();
         }
       } catch (err) {
+        const detail = err && err.message ? err.message : String(err || 'Unknown error');
         syncConfig.lastStatus = lang === 'vi'
-          ? 'Không thể tải JSON từ URL này (có thể bị chặn CORS hoặc sai đường link). Nên dùng GitHub Raw / Gist Raw / Netlify.'
-          : 'Could not fetch JSON from this URL (possible CORS block or invalid link). Try GitHub Raw / Gist Raw / Netlify.';
+          ? `Không thể tải JSON từ URL (${detail}). Kiểm tra kết nối mạng, quyền chặn của trình duyệt hoặc đường link.`
+          : `Could not fetch JSON from URL (${detail}). Check network, browser blockers, or URL.`;
         saveJson(STORAGE_KEYS.sync, syncConfig);
         updateSyncStatusUI();
-        if (manual) showToast(lang === 'vi' ? 'Đồng bộ thất bại — xem chi tiết trong hộp thoại.' : 'Sync failed — check status message.');
+        if (manual) showToast(lang === 'vi' ? `Đồng bộ thất bại: ${detail}` : `Sync failed: ${detail}`);
       } finally {
         isSyncingNow = false;
         if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = lang === 'vi' ? 'Đồng bộ ngay' : 'Sync now'; }
