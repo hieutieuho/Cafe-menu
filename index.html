@@ -432,6 +432,9 @@
                 <span id="uploadLogoLabel">Tải ảnh logo</span>
                 <input id="uploadLogoInput" type="file" accept="image/*" class="hidden" />
               </label>
+              <button id="pickLogoDriveBtn" type="button" class="rounded-lg border border-[#7b3b0e] bg-white px-2.5 py-1.5 text-xs font-medium text-[#7b3b0e] hover:bg-[#7b3b0e] hover:text-white transition">
+                📁 Chọn từ Drive
+              </button>
               <button id="clearLogoImgBtn" type="button" class="rounded-lg border border-[#c9bda8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#5a3519] hover:bg-[#f3ede0] transition">
                 Dùng biểu tượng
               </button>
@@ -701,11 +704,17 @@
               <h4 id="editImagesHeading" class="text-xs font-semibold uppercase tracking-wide text-[#5a3519]">Hình ảnh & Chú thích Highlight</h4>
               <p id="editImagesHint" class="text-[11px] text-[#7a634b]">Mỗi món có thể thêm nhiều ảnh, mỗi ảnh có chú thích nổi bật riêng</p>
             </div>
-            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1a7b3c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#14612f] transition shadow-sm">
-              <span>＋</span>
-              <span id="uploadImgLabel">Tải ảnh từ máy</span>
-              <input id="uploadImgInput" type="file" accept="image/*" multiple class="hidden" />
-            </label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="pickItemDriveBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-[#7b3b0e] bg-white px-3 py-1.5 text-xs font-medium text-[#7b3b0e] hover:bg-[#7b3b0e] hover:text-white transition shadow-sm">
+                <span>📁</span>
+                <span>Chọn từ Drive</span>
+              </button>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1a7b3c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#14612f] transition shadow-sm">
+                <span>＋</span>
+                <span id="uploadImgLabel">Tải ảnh từ máy</span>
+                <input id="uploadImgInput" type="file" accept="image/*" multiple class="hidden" />
+              </label>
+            </div>
           </div>
 
           <div class="mb-3 flex gap-2">
@@ -741,6 +750,10 @@
             <span id="qrEditPreviewEmpty" class="text-xs text-[#8a7056] px-2">Chưa chọn ảnh mã QR</span>
           </div>
           <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="pickQrDriveBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-[#7b3b0e] bg-white px-3 py-1.5 text-xs font-medium text-[#7b3b0e] hover:bg-[#7b3b0e] hover:text-white transition">
+              <span>📁</span>
+              <span>Chọn từ Drive</span>
+            </button>
             <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#1a7b3c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#14612f] transition">
               <span>↑</span>
               <span>Tải ảnh QR từ máy</span>
@@ -927,6 +940,59 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Google Drive Folder Image Picker Modal -->
+  <div id="drivePickerModal" class="fixed inset-0 z-[58] hidden items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+    <div class="animate-pop relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-[#faf6ee] shadow-2xl border border-[#d8cbb5]">
+      <div class="flex items-center justify-between border-b border-[#ddd1bc] bg-[#f3ede0] px-5 py-3.5">
+        <div>
+          <h3 id="drivePickerTitle" class="font-menu text-xl font-bold text-[#3f1e08]">Chọn ảnh từ thư mục Google Drive</h3>
+          <p id="drivePickerSub" class="text-[11px] text-[#7a634b]">Bấm vào ảnh bất kỳ để chèn ngay vào mục đang sửa</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggleDriveSettingsBtn" type="button" class="rounded-lg border border-[#c9bda8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#5a3519] hover:bg-[#efe6d6] transition">⚙ Cài đặt Drive</button>
+          <button id="closeDrivePickerBtn" type="button" aria-label="Close" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#e6dcc9] text-[#4f2508] text-lg hover:bg-[#d8cbb3] transition">×</button>
+        </div>
+      </div>
+
+      <!-- Drive API & Folder Settings -->
+      <div id="driveSettingsPanel" class="border-b border-[#e2d6c2] bg-[#f4eee2] px-5 py-3 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="driveFolderUrlInput" class="mb-1 block text-[11px] font-medium text-[#5a3c24]">Link thư mục Google Drive (hoặc Folder ID)</label>
+            <input id="driveFolderUrlInput" type="text" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-1.5 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="https://drive.google.com/drive/folders/..." />
+          </div>
+          <div>
+            <label for="driveApiKeyInput" class="mb-1 block text-[11px] font-medium text-[#5a3c24]">Google Drive API Key</label>
+            <div class="flex items-center gap-1.5">
+              <input id="driveApiKeyInput" type="password" autocomplete="off" spellcheck="false" class="w-full rounded-lg border border-[#c9bda8] bg-white px-3 py-1.5 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="AIza..." />
+              <button id="toggleDriveKeyBtn" type="button" aria-label="Show API key" class="shrink-0 rounded-lg border border-[#c9bda8] bg-white px-2.5 py-1.5 text-xs text-[#5a3c24] hover:bg-[#efe6d6] transition">👁</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[11px] text-[#7a634b]">
+            Thư mục cần bật <strong>Bất kỳ ai có đường liên kết (Người xem)</strong>. API Key chỉ lưu trên máy này, không nằm trong file backup.
+          </p>
+          <button id="driveSaveLoadBtn" type="button" class="rounded-lg bg-[#7b3b0e] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#5e2c09] shadow-sm transition">Lưu & Tải ảnh</button>
+        </div>
+      </div>
+
+      <!-- Search + Refresh toolbar -->
+      <div class="flex items-center gap-2 border-b border-[#e8decd] bg-white/70 px-5 py-2.5">
+        <input id="driveSearchInput" type="search" class="flex-1 rounded-lg border border-[#c9bda8] bg-white px-3 py-1.5 text-xs focus:border-[#7b3b0e] focus:outline-none" placeholder="Tìm theo tên file ảnh..." />
+        <button id="driveRefreshBtn" type="button" class="rounded-lg border border-[#7b3b0e] bg-white px-3 py-1.5 text-xs font-medium text-[#7b3b0e] hover:bg-[#7b3b0e] hover:text-white transition">↻ Tải lại</button>
+      </div>
+
+      <!-- Status & Grid -->
+      <div class="nice-scroll flex-1 overflow-y-auto p-4 space-y-3">
+        <div id="driveStatusBox" class="rounded-lg border border-[#ddd1bc] bg-white/85 px-3 py-2 text-xs text-[#5e4633]">
+          Nhập link thư mục Google Drive và API Key để xem danh sách ảnh.
+        </div>
+        <div id="driveGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
     </div>
   </div>
 
@@ -1250,7 +1316,7 @@
     let brand = { ...DEFAULT_BRAND };
     let adminCreds = { ...DEFAULT_CREDS };
     const DEFAULT_SYNC_URL = 'https://gist.githubusercontent.com/hieutieuho/31127dbef76d638a0c8b8796948cfc9b/raw/cafe-menu-backup.json';
-    let syncConfig = { url: DEFAULT_SYNC_URL, auto: true, gistToken: '', gistFilename: 'cafe-menu-backup.json', lastSignature: '', lastSyncedAt: '', lastStatus: '' };
+    let syncConfig = { url: DEFAULT_SYNC_URL, auto: true, gistToken: '', gistFilename: 'cafe-menu-backup.json', driveFolderUrl: '', driveApiKey: '', lastSignature: '', lastSyncedAt: '', lastStatus: '' };
     let isSyncingNow = false;
     let pages = [];
     let items = [];
@@ -1306,7 +1372,7 @@
     function loadState() {
       brand = Object.assign({}, DEFAULT_BRAND, loadJson(STORAGE_KEYS.brand, DEFAULT_BRAND));
       adminCreds = Object.assign({}, DEFAULT_CREDS, loadJson(STORAGE_KEYS.creds, DEFAULT_CREDS));
-      syncConfig = Object.assign({ url: DEFAULT_SYNC_URL, auto: true, gistToken: '', gistFilename: 'cafe-menu-backup.json', lastSignature: '', lastSyncedAt: '', lastStatus: '' }, loadJson(STORAGE_KEYS.sync, {}));
+      syncConfig = Object.assign({ url: DEFAULT_SYNC_URL, auto: true, gistToken: '', gistFilename: 'cafe-menu-backup.json', driveFolderUrl: '', driveApiKey: '', lastSignature: '', lastSyncedAt: '', lastStatus: '' }, loadJson(STORAGE_KEYS.sync, {}));
       if (!syncConfig.url) syncConfig.url = DEFAULT_SYNC_URL;
       const loadedPages = loadJson(STORAGE_KEYS.pages, DEFAULT_PAGES);
       pages = Array.isArray(loadedPages) && loadedPages.length ? loadedPages : JSON.parse(JSON.stringify(DEFAULT_PAGES));
@@ -3883,12 +3949,201 @@
       fetchAndSyncBackup(true);
     });
     document.getElementById('syncClearBtn').addEventListener('click', () => {
-      syncConfig = { url: '', auto: true, gistToken: '', gistFilename: '', lastSignature: '', lastSyncedAt: '', lastStatus: '' };
+      syncConfig = { url: '', auto: true, gistToken: '', gistFilename: '', driveFolderUrl: syncConfig.driveFolderUrl || '', driveApiKey: syncConfig.driveApiKey || '', lastSignature: '', lastSyncedAt: '', lastStatus: '' };
       saveJson(STORAGE_KEYS.sync, syncConfig);
       document.getElementById('syncUrlInput').value = '';
       document.getElementById('syncGistTokenInput').value = '';
       updateSyncStatusUI();
       showToast(lang === 'vi' ? 'Đã huỷ liên kết URL đồng bộ.' : 'Sync URL unlinked.');
+    });
+
+    // Google Drive Folder Image Picker (API v3)
+    let drivePickerTarget = 'item'; // 'item' | 'qr' | 'brand'
+    let driveFilesCache = [];
+    let isLoadingDrive = false;
+
+    function extractDriveFolderId(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      const m =
+        s.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/) ||
+        s.match(/drive\.google\.com\/open\?[^#]*id=([a-zA-Z0-9_-]+)/) ||
+        s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) return m[1];
+      if (/^[a-zA-Z0-9_-]{18,}$/.test(s)) return s;
+      return '';
+    }
+
+    function renderDriveGrid() {
+      const grid = document.getElementById('driveGrid');
+      const status = document.getElementById('driveStatusBox');
+      const q = (document.getElementById('driveSearchInput').value || '').trim().toLowerCase();
+      const filtered = q
+        ? driveFilesCache.filter(f => (f.name || '').toLowerCase().includes(q))
+        : driveFilesCache;
+
+      if (!driveFilesCache.length) {
+        grid.innerHTML = '';
+        return;
+      }
+      if (!filtered.length) {
+        status.textContent = lang === 'vi' ? 'Không tìm thấy ảnh nào khớp từ khoá.' : 'No images match your search.';
+        grid.innerHTML = '';
+        return;
+      }
+      status.textContent = lang === 'vi'
+        ? `Đang hiện ${filtered.length}/${driveFilesCache.length} ảnh — bấm vào ảnh để chọn.`
+        : `Showing ${filtered.length}/${driveFilesCache.length} images — click an image to pick.`;
+
+      grid.innerHTML = filtered.map(f => {
+        const thumbUrl = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w400`;
+        return `
+          <button type="button" data-drive-id="${escapeHtml(f.id)}" data-drive-name="${escapeHtml(f.name || '')}" class="group rounded-xl border border-[#d8cbb5] bg-white p-1.5 text-left shadow-sm hover:border-[#7b3b0e] hover:shadow-md transition">
+            <div class="aspect-square w-full overflow-hidden rounded-lg bg-[#f3ede0]">
+              <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(f.name || '')}" loading="lazy" referrerpolicy="no-referrer" onerror="handleDriveImgError(this)" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-200" />
+            </div>
+            <p class="mt-1.5 truncate px-0.5 text-[11px] font-medium text-[#4f2508]">${escapeHtml(f.name || 'image')}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function loadDriveFolderImages(forceReload = false) {
+      if (isLoadingDrive) return;
+      const folderUrl = document.getElementById('driveFolderUrlInput').value.trim() || syncConfig.driveFolderUrl;
+      const apiKey = document.getElementById('driveApiKeyInput').value.trim() || syncConfig.driveApiKey;
+      const folderId = extractDriveFolderId(folderUrl);
+      const status = document.getElementById('driveStatusBox');
+      const grid = document.getElementById('driveGrid');
+
+      if (!folderId || !apiKey) {
+        status.textContent = lang === 'vi'
+          ? 'Vui lòng nhập đầy đủ Link thư mục Google Drive và API Key rồi bấm "Lưu & Tải ảnh".'
+          : 'Please enter both the Google Drive folder URL and API Key, then click "Save & Load".';
+        document.getElementById('driveSettingsPanel').classList.remove('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      if (!forceReload && driveFilesCache.length && syncConfig.driveFolderUrl === folderUrl && syncConfig.driveApiKey === apiKey) {
+        renderDriveGrid();
+        return;
+      }
+
+      isLoadingDrive = true;
+      const loadBtn = document.getElementById('driveRefreshBtn');
+      if (loadBtn) { loadBtn.disabled = true; loadBtn.textContent = lang === 'vi' ? 'Đang tải...' : 'Loading...'; }
+      status.textContent = lang === 'vi' ? 'Đang đọc danh sách ảnh từ Google Drive...' : 'Loading images from Google Drive...';
+      grid.innerHTML = '';
+
+      try {
+        let allFiles = [];
+        let pageToken = '';
+        for (let page = 0; page < 5; page++) {
+          const qParam = encodeURIComponent(`'${folderId}' in parents and mimeType contains 'image/' and trashed = false`);
+          const fields = encodeURIComponent('nextPageToken,files(id,name,mimeType)');
+          let apiUrl = `https://www.googleapis.com/drive/v3/files?q=${qParam}&key=${encodeURIComponent(apiKey)}&pageSize=100&orderBy=name&fields=${fields}`;
+          if (pageToken) apiUrl += `&pageToken=${encodeURIComponent(pageToken)}`;
+          const res = await fetch(apiUrl);
+          if (!res.ok) {
+            let msg = `HTTP ${res.status}`;
+            if (res.status === 400) msg = lang === 'vi' ? 'API Key hoặc Folder ID không hợp lệ (HTTP 400).' : 'Invalid API Key or Folder ID (HTTP 400).';
+            else if (res.status === 403) msg = lang === 'vi' ? 'API Key bị giới hạn domain, chưa bật Google Drive API, hoặc thư mục chưa mở công khai (HTTP 403).' : 'API Key restricted, Drive API disabled, or folder not public (HTTP 403).';
+            else if (res.status === 404) msg = lang === 'vi' ? 'Không tìm thấy thư mục Google Drive này (HTTP 404).' : 'Google Drive folder not found (HTTP 404).';
+            throw new Error(msg);
+          }
+          const data = await res.json();
+          if (Array.isArray(data.files)) allFiles = allFiles.concat(data.files);
+          if (data.nextPageToken) pageToken = data.nextPageToken;
+          else break;
+        }
+        driveFilesCache = allFiles;
+        syncConfig.driveFolderUrl = folderUrl;
+        syncConfig.driveApiKey = apiKey;
+        saveJson(STORAGE_KEYS.sync, syncConfig);
+        if (!allFiles.length) {
+          status.textContent = lang === 'vi'
+            ? 'Thư mục không có file ảnh nào (hoặc chưa bật chia sẻ "Bất kỳ ai có đường liên kết").'
+            : 'No image files found in this folder (or folder is not shared publicly).';
+        } else {
+          document.getElementById('driveSettingsPanel').classList.add('hidden');
+          renderDriveGrid();
+        }
+      } catch (err) {
+        status.textContent = lang === 'vi'
+          ? `Không tải được thư mục Drive: ${err && err.message ? err.message : 'Lỗi kết nối'}`
+          : `Failed to load Drive folder: ${err && err.message ? err.message : 'Network error'}`;
+        document.getElementById('driveSettingsPanel').classList.remove('hidden');
+      } finally {
+        isLoadingDrive = false;
+        if (loadBtn) { loadBtn.disabled = false; loadBtn.textContent = lang === 'vi' ? '↻ Tải lại' : '↻ Reload'; }
+      }
+    }
+
+    function openDrivePicker(target) {
+      if (!isAdmin) return;
+      drivePickerTarget = target || 'item';
+      document.getElementById('driveFolderUrlInput').value = syncConfig.driveFolderUrl || '';
+      document.getElementById('driveApiKeyInput').value = syncConfig.driveApiKey || '';
+      document.getElementById('driveApiKeyInput').type = 'password';
+      document.getElementById('driveSearchInput').value = '';
+      const hasCfg = Boolean(syncConfig.driveFolderUrl && syncConfig.driveApiKey);
+      document.getElementById('driveSettingsPanel').classList.toggle('hidden', hasCfg);
+      const m = document.getElementById('drivePickerModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (hasCfg) loadDriveFolderImages(false);
+    }
+
+    function closeDrivePicker() {
+      const m = document.getElementById('drivePickerModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('pickItemDriveBtn').addEventListener('click', () => openDrivePicker('item'));
+    document.getElementById('pickQrDriveBtn').addEventListener('click', () => openDrivePicker('qr'));
+    document.getElementById('pickLogoDriveBtn').addEventListener('click', () => openDrivePicker('brand'));
+    document.getElementById('closeDrivePickerBtn').addEventListener('click', closeDrivePicker);
+    document.getElementById('drivePickerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'drivePickerModal') closeDrivePicker();
+    });
+    document.getElementById('toggleDriveSettingsBtn').addEventListener('click', () => {
+      document.getElementById('driveSettingsPanel').classList.toggle('hidden');
+    });
+    document.getElementById('toggleDriveKeyBtn').addEventListener('click', () => {
+      const inp = document.getElementById('driveApiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('driveSaveLoadBtn').addEventListener('click', () => {
+      syncConfig.driveFolderUrl = document.getElementById('driveFolderUrlInput').value.trim();
+      syncConfig.driveApiKey = document.getElementById('driveApiKeyInput').value.trim();
+      saveJson(STORAGE_KEYS.sync, syncConfig);
+      loadDriveFolderImages(true);
+    });
+    document.getElementById('driveRefreshBtn').addEventListener('click', () => loadDriveFolderImages(true));
+    document.getElementById('driveSearchInput').addEventListener('input', renderDriveGrid);
+    document.getElementById('driveGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-drive-id]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-drive-id');
+      const fullUrl = `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
+      if (drivePickerTarget === 'item') {
+        editingImages.push({ src: fullUrl, captionVi: '', captionEn: '', style: 'amber' });
+        renderEditImagesList();
+        showToast(lang === 'vi' ? 'Đã thêm ảnh từ Google Drive!' : 'Added image from Google Drive!');
+      } else if (drivePickerTarget === 'qr') {
+        editingQrImg = fullUrl;
+        document.getElementById('qrImgUrlInput').value = fullUrl;
+        updateQrEditPreview();
+        showToast(lang === 'vi' ? 'Đã chọn ảnh mã QR từ Drive!' : 'Selected QR image from Drive!');
+      } else if (drivePickerTarget === 'brand') {
+        editingBrandLogoImg = fullUrl;
+        document.getElementById('brandLogoUrl').value = fullUrl;
+        renderLogoInto(document.getElementById('brandPreviewLogo'), editingBrandLogoImg, document.getElementById('brandLogoEmoji').value);
+        showToast(lang === 'vi' ? 'Đã chọn logo từ Drive!' : 'Selected logo from Drive!');
+      }
+      closeDrivePicker();
     });
 
     // Confirm Modal
@@ -3906,6 +4161,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!document.getElementById('confirmModal').classList.contains('hidden')) closeConfirmModal();
+        else if (!document.getElementById('drivePickerModal').classList.contains('hidden')) closeDrivePicker();
         else if (!document.getElementById('syncModal').classList.contains('hidden')) closeSyncModal();
         else if (!document.getElementById('cropModal').classList.contains('hidden')) closeCropModal();
         else if (!document.getElementById('qrEditModal').classList.contains('hidden')) closeQrEditModal();
